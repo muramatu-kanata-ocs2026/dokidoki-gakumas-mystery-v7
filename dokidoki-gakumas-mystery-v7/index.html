@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ドキドキ学園アイドルマスター謎解きゲーム</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <!-- タイトル画面（ポップ仕様） -->
+    <div id="title-screen" class="screen active">
+      <div class="title-bg-pattern"></div>
+      <div class="title-sparkles" aria-hidden="true">
+        <span class="sparkle s1">★</span>
+        <span class="sparkle s2">✦</span>
+        <span class="sparkle s3">♪</span>
+        <span class="sparkle s4">★</span>
+        <span class="sparkle s5">✦</span>
+        <span class="sparkle s6">♡</span>
+        <span class="sparkle s7">★</span>
+        <span class="sparkle s8">♪</span>
+      </div>
+      <div class="title-sound-bar">
+        <button id="btn-title-sound" class="title-sound-btn" title="BGM・効果音の切り替え">♪ サウンド：ON</button>
+      </div>
+      <div class="title-overlay">
+        <div class="title-ribbon">♪ HATSUBOSHI ACADEMY MYSTERY ADVENTURE ♪</div>
+        <div class="title-logo-card">
+          <p class="title-kicker">初星学園で巻き起こる、とっておきのミステリー！</p>
+          <h1 class="title-main">
+            <span class="logo-line1">
+              <span class="logo-accent-pink">ドキドキ</span><span class="logo-star">☆</span><span class="logo-accent-blue">学園アイドルマスター</span>
+            </span>
+            <span class="logo-line2">
+              <span class="logo-accent-gold">謎解きゲーム</span>
+            </span>
+          </h1>
+          <p class="title-desc">笑顔あふれる初星学園の毎日と、その裏に隠された秘密をキミの手で解き明かそう♪</p>
+        </div>
+        <div class="title-buttons">
+          <button id="btn-start" class="menu-btn pop-primary">★ はじめから ★</button>
+          <button id="btn-continue" class="menu-btn pop-secondary hidden">♪ つづきから</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- メインゲーム画面 -->
+    <div id="play-screen" class="screen">
+      <div id="bg-layer" class="bg-sky_day"></div>
+      <div id="effect-layer"></div>
+
+      <!-- 上部HUD -->
+      <header id="hud-bar">
+        <div class="hud-left">
+          <div id="chapter-badge">PROLOGUE</div>
+          <div id="location-badge">初星学園</div>
+        </div>
+        <div class="hud-right">
+          <div id="deduction-life" class="hidden" title="推理の余裕度">
+            <span class="life-label">精神力</span>
+            <span id="life-icons">★★★</span>
+          </div>
+          <div class="hud-actions">
+            <button id="btn-sound" class="hud-btn" title="BGM・効果音ON/OFF">♪ ON</button>
+            <button id="btn-map" class="hud-btn" title="初星学園マップを見る">🗺 学園マップ</button>
+            <button id="btn-evidence" class="hud-btn">証拠 (<span id="evidence-count">0</span>)</button>
+            <button id="btn-log" class="hud-btn">履歴</button>
+            <button id="btn-to-title" class="hud-btn">タイトル</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 立ち絵レイヤー（感情表示なし） -->
+      <div id="stage-layer">
+        <div id="char-left" class="char-slot hidden"></div>
+        <div id="char-center" class="char-slot hidden"></div>
+        <div id="char-right" class="char-slot hidden"></div>
+      </div>
+
+      <!-- マップ探索パートオーバーレイ -->
+      <div id="explore-panel" class="hidden">
+        <div class="explore-header">
+          <div class="explore-title-row">
+            <h2 id="explore-title">マップ探索</h2>
+            <span id="explore-progress" class="explore-progress-badge">重要調査 0 / 0</span>
+          </div>
+          <p id="explore-objective">マップ上の番号ピンをタップして、各施設の手がかりを調査しよう</p>
+        </div>
+
+        <div class="explore-body">
+          <!-- 左側：ビジュアルマップ＋番号ピン＋凡例 -->
+          <div id="map-stage" class="map-stage hidden">
+            <div class="map-frame">
+              <img id="map-image" src="images/campus_map.jpg" alt="探索マップ">
+              <div id="map-pins-layer" class="map-pins-layer"></div>
+            </div>
+            <div class="map-legend">
+              <span class="legend-item"><i class="dot dot-unsearched"></i>未調査</span>
+              <span class="legend-item"><i class="dot dot-locked"></i>要解析</span>
+              <span class="legend-item"><i class="dot dot-checked"></i>調査済</span>
+              <span class="legend-item"><i class="dot dot-optional"></i>任意</span>
+            </div>
+          </div>
+
+          <!-- 右側：選択スポット詳細ガイド＆スポット一覧 -->
+          <div class="explore-side">
+            <div id="map-inspector" class="map-inspector">
+              <div class="inspector-top">
+                <span id="inspector-badge" class="inspector-badge">未調査</span>
+                <h3 id="inspector-title">場所を選択してください</h3>
+              </div>
+              <p id="inspector-desc" class="inspector-desc">マップ上のピン、または下のスポット一覧をタップすると詳細が表示されます。</p>
+              <div class="inspector-actions">
+                <button id="btn-inspector-go" class="menu-btn primary inspector-go-btn">ここを調査する</button>
+              </div>
+            </div>
+
+            <div id="explore-spots" class="explore-grid"></div>
+          </div>
+        </div>
+
+        <button id="btn-explore-proceed" class="menu-btn primary explore-proceed-btn hidden">すべての重要調査が完了！ 次へ進む ▶</button>
+      </div>
+
+      <!-- 暗号・解析入力オーバーレイ（大々的なヒント機能なし） -->
+      <div id="puzzle-panel" class="hidden">
+        <div class="puzzle-box">
+          <h3 id="puzzle-title">解析</h3>
+          <div id="puzzle-desc" class="puzzle-desc"></div>
+          <div class="puzzle-input-row">
+            <input type="text" id="puzzle-input" placeholder="" autocomplete="off">
+            <button id="btn-puzzle-submit" class="menu-btn primary">確定</button>
+          </div>
+          <p id="puzzle-feedback" class="puzzle-feedback"></p>
+          <div class="puzzle-footer">
+            <button id="btn-puzzle-evidence" class="hud-btn">証拠を確認する</button>
+            <button id="btn-puzzle-cancel" class="hud-btn">マップへ戻る</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 選択肢オーバーレイ -->
+      <div id="choice-panel" class="hidden">
+        <div id="choice-prompt"></div>
+        <div id="choice-list"></div>
+      </div>
+
+      <!-- 証拠品突きつけオーバーレイ -->
+      <div id="present-panel" class="hidden">
+        <div class="present-box">
+          <div class="present-header">
+            <span class="present-tag">証拠提示</span>
+            <p id="present-prompt"></p>
+          </div>
+          <div id="present-list" class="present-grid"></div>
+        </div>
+      </div>
+
+      <!-- メッセージウィンドウ -->
+      <div id="dialogue-box">
+        <div id="speaker-plate" class="hidden"></div>
+        <div id="dialogue-text"></div>
+        <div id="next-indicator">▼</div>
+      </div>
+    </div>
+
+    <!-- 学園マップ確認モーダル -->
+    <div id="map-modal" class="modal hidden">
+      <div class="modal-content map-modal-content">
+        <div class="modal-header">
+          <h3>初星学園 キャンパスマップ・施設ガイド</h3>
+          <button class="modal-close" data-close="map-modal">×</button>
+        </div>
+        <div class="map-modal-body">
+          <img src="images/campus_map.jpg" alt="初星学園マップ" class="map-modal-img">
+          <div class="campus-guide-grid">
+            <div class="guide-chip"><b>特別教育棟</b>：レッスン室・裏手から学園長室の窓が見える</div>
+            <div class="guide-chip"><b>中庭・初星寮</b>：特別教育棟と渡り廊下で直結（徒歩2分）。体育館に遮られ学園長室は見えない</div>
+            <div class="guide-chip"><b>講堂</b>：全校集会・推理対決の舞台</div>
+            <div class="guide-chip"><b>部室棟</b>：生徒会連絡所・各種クラブ室</div>
+            <div class="guide-chip"><b>アイドル科教室</b>：講義室・ゼミ室</div>
+            <div class="guide-chip"><b>プロデューサー科教室</b>：管理端末・記録室</div>
+            <div class="guide-chip"><b>体育館・購買部</b>：トレーニング室・売店（中庭と学園長室の間に位置）</div>
+            <div class="guide-chip"><b>野外ステージ・グラウンド</b>：屋外ステージ・陸上トラック・屋内プール</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 証拠品モーダル -->
+    <div id="evidence-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>集めた証拠・証言</h3>
+          <button class="modal-close" data-close="evidence-modal">×</button>
+        </div>
+        <div id="evidence-list" class="evidence-list"></div>
+      </div>
+    </div>
+
+    <!-- バックログモーダル -->
+    <div id="log-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>会話履歴</h3>
+          <button class="modal-close" data-close="log-modal">×</button>
+        </div>
+        <div id="log-list" class="log-list"></div>
+      </div>
+    </div>
+
+    <!-- 手紙モーダル -->
+    <div id="letter-modal" class="modal hidden">
+      <div class="letter-paper">
+        <p class="letter-heading">美鈴へ</p>
+        <div class="letter-body">
+          美鈴、いつもありがとう。<br><br>
+          一番星になれたのは、<br>
+          美鈴のおかげでもあるから。<br><br>
+          これからも、私のライバルでいてね。<br><br>
+          <span class="letter-sign">――手毬</span>
+        </div>
+        <button id="btn-close-letter" class="menu-btn primary">手紙を閉じる</button>
+      </div>
+    </div>
+
+    <!-- 推理失敗（リトライ）画面 -->
+    <div id="retry-screen" class="modal hidden">
+      <div class="retry-box">
+        <h2>思考の破綻</h2>
+        <p>論理が噛み合わず、講堂の空気が凍りついた……。<br>もう一度、最初から証拠と時系列を組み立て直そう。</p>
+        <button id="btn-retry-deduction" class="menu-btn primary">推理を最初からやり直す</button>
+      </div>
+    </div>
+
+    <!-- エンディング画面 -->
+    <div id="ending-screen" class="screen">
+      <div class="ending-content">
+        <p class="ending-label">END</p>
+        <h2 class="ending-title">ドキドキ学園アイドルマスター謎解きゲーム</h2>
+        <p class="ending-subtitle">―― 一番星の残響 ――</p>
+        <p class="ending-epilogue">
+          冬の冷たい風が、誰もいなくなった屋上を吹き抜けていく。<br>
+          手の中に残されたのは、渡す相手を失った小さな箱と、<br>
+          不器用な優しさが綴られた一通の手紙だけだった。
+        </p>
+        <div class="ending-divider"></div>
+        <p class="ending-fin">FIN</p>
+        <button id="btn-ending-title" class="menu-btn">タイトルへ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sound.js"></script>
+  <script src="scenario.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
